@@ -369,6 +369,157 @@ header {
     font-size: 16px;
     padding: 10px 0;
 }
+/* ============================= */
+/* SCOREBET 3.0                 */
+/* ============================= */
+
+.connection-panel {
+    margin: 0 10px;
+    padding: 10px 12px;
+    background: #0b2933;
+    border: 1px solid #1a3d48;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.connection-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.connection-dot {
+    width: 8px;
+    height: 8px;
+    display: inline-block;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.connection-dot.online {
+    background: #00d68f;
+    box-shadow: 0 0 8px #00d68f80;
+}
+
+.connection-dot.offline {
+    background: #ff0046;
+    box-shadow: 0 0 8px #ff004680;
+}
+
+.connection-dot.loading {
+    background: #ffc107;
+    animation: pulse 1s infinite;
+}
+
+#refreshButton {
+    font-size: 23px;
+    color: #9cb6be;
+    padding: 0 4px;
+}
+
+#refreshButton:disabled {
+    opacity: .5;
+}
+
+.update-panel {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 15px 13px;
+    color: #94aab2;
+    font-size: 11px;
+    gap: 8px;
+}
+
+#countdown {
+    color: #00d68f;
+    font-weight: bold;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.team-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 29px;
+}
+
+.team-logo {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.team-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.teams {
+    min-width: 0;
+}
+
+.match-info {
+    grid-template-columns:
+        62px minmax(0, 1fr) 28px 32px;
+}
+
+.time {
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.loading-box {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    justify-content: center;
+    padding: 55px 15px;
+    color: #94aab2;
+    text-align: center;
+}
+
+.spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #21434e;
+    border-top: 3px solid #ff0046;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin-bottom: 16px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.error-box {
+    margin: 15px;
+    padding: 25px 15px;
+    background: #0b2933;
+    border-radius: 12px;
+    text-align: center;
+    color: #94aab2;
+    line-height: 1.6;
+}
+
+.retry-button {
+    margin-top: 15px;
+    background: #ff0046;
+    border-radius: 9px;
+    padding: 12px 20px;
+    color: white;
+    font-weight: bold;
+}
 </style>
 </head>
 
@@ -381,8 +532,37 @@ header {
     <button class="icon" onclick="toggleSearch()">🔍</button>
 </header>
 
-<div class="demo">
-    ДЕМО-РЕЖИМ • Результаты и коэффициенты вымышлены
+<div class="connection-panel">
+
+    <div class="connection-left">
+
+        <span id="connectionDot"
+              class="connection-dot loading">
+        </span>
+
+        <span id="connectionText">
+            Подключение к серверу...
+        </span>
+
+    </div>
+
+    <button id="refreshButton"
+            onclick="loadMatches()">
+        ↻
+    </button>
+
+</div>
+
+<div class="update-panel">
+
+    <span id="lastUpdate">
+        Ожидание результатов
+    </span>
+
+    <span id="countdown">
+        --:--
+    </span>
+
 </div>
 
 <input id="search" placeholder="Поиск команд и лиг..."
@@ -459,144 +639,25 @@ const sports = [
 // Только тестовые данные.
 // Не являются реальными результатами или линией Фонбета.
 
-const matches = [
-    {
-        id: 1,
-        sport: 0,
-        day: 0,
-        league: "🏴 АНГЛИЯ — Премьер-лига",
-        a: "Манчестер Сити",
-        b: "Арсенал",
-        score: [2, 1],
-        status: "live",
-        time: "67'",
-        odds: [1.45, 3.80, 6.20],
-        stats: [
-            ["Владение мячом", 62, 38],
-            ["Удары", 14, 7],
-            ["Удары в створ", 6, 3],
-            ["Угловые", 8, 2],
-            ["Фолы", 10, 12],
-            ["Жёлтые карточки", 1, 2],
-            ["Ожидаемые голы xG", 1.87, 0.94]
-        ]
-    },
-    {
-        id: 2,
-        sport: 0,
-        day: 0,
-        league: "🏴 АНГЛИЯ — Премьер-лига",
-        a: "Ливерпуль",
-        b: "Челси",
-        score: ["–", "–"],
-        status: "soon",
-        time: "21:45",
-        odds: [1.85, 3.50, 4.10]
-    },
-    {
-        id: 3,
-        sport: 0,
-        day: 0,
-        league: "🇪🇸 ИСПАНИЯ — Ла Лига",
-        a: "Реал Мадрид",
-        b: "Барселона",
-        score: [1, 1],
-        status: "live",
-        time: "34'",
-        odds: [2.30, 3.10, 2.95],
-        stats: [
-            ["Владение мячом", 48, 52],
-            ["Удары", 8, 6],
-            ["Угловые", 3, 4],
-            ["Фолы", 5, 7]
-        ]
-    },
-    {
-        id: 4,
-        sport: 0,
-        day: 0,
-        league: "🇷🇺 РОССИЯ — Премьер-лига",
-        a: "Зенит",
-        b: "Спартак Москва",
-        score: ["–", "–"],
-        status: "soon",
-        time: "19:30",
-        odds: [1.95, 3.65, 3.90]
-    },
-    {
-        id: 5,
-        sport: 0,
-        day: 0,
-        league: "🇷🇺 РОССИЯ — Премьер-лига",
-        a: "ЦСКА",
-        b: "Локомотив",
-        score: [2, 0],
-        status: "finished",
-        time: "Заверш.",
-        odds: null
-    },
-    {
-        id: 6,
-        sport: 1,
-        day: 0,
-        league: "🇷🇺 РОССИЯ — КХЛ",
-        a: "СКА",
-        b: "Авангард",
-        score: [3, 2],
-        status: "live",
-        time: "3 пер.",
-        odds: [1.52, 4.60, 5.10]
-    },
-    {
-        id: 7,
-        sport: 2,
-        day: 0,
-        league: "🇺🇸 США — NBA",
-        a: "Лейкерс",
-        b: "Бостон",
-        score: [82, 77],
-        status: "live",
-        time: "3 чет.",
-        odds: [1.65, null, 2.25]
-    },
-    {
-        id: 8,
-        sport: 3,
-        day: 0,
-        league: "🎾 ATP — Демо",
-        a: "Д. Медведев",
-        b: "К. Алькарас",
-        score: [1, 0],
-        status: "live",
-        time: "2 сет",
-        odds: [1.72, null, 2.10]
-    },
-    {
-        id: 9,
-        sport: 0,
-        day: 1,
-        league: "🇮🇹 ИТАЛИЯ — Серия А",
-        a: "Милан",
-        b: "Интер",
-        score: ["–", "–"],
-        status: "soon",
-        time: "22:00",
-        odds: [2.75, 3.20, 2.40]
-    },
-    {
-        id: 10,
-        sport: 0,
-        day: -1,
-        league: "🇩🇪 ГЕРМАНИЯ — Бундеслига",
-        a: "Бавария",
-        b: "Боруссия Д",
-        score: [3, 1],
-        status: "finished",
-        time: "Заверш.",
-        odds: null
-    }
-];
+// ==========================================
+// SCOREBET 3.0 — REAL DATA
+// ==========================================
 
+const API_URL =
+    "https://scorebet-api.kudravecnikolaj55.workers.dev";
+
+let matches = [];
+
+let serverData = null;
+
+let isLoading = false;
+
+let nextUpdateTime = null;
+
+let connectionError = false;
+
+let hasReceivedData = false;
+ 
 let sport = 0;
 let filter = "all";
 let day = 0;
@@ -647,14 +708,14 @@ function setFilter(value) {
 }
 
 function changeDay(value) {
-    day += value;
+    const message =
+        "Пока доступно расписание только на сегодня.";
 
-    if (filter === "live") {
-        filter = "all";
-        page = "home";
+    if (window.Telegram?.WebApp?.initData) {
+        window.Telegram.WebApp.showAlert(message);
+    } else {
+        alert(message);
     }
-
-    render();
 }
 
 function renderDate() {
@@ -727,40 +788,107 @@ function oddsHTML(m) {
     `;
 }
 
+function teamLogo(url) {
+    if (!url) return "";
+
+    try {
+        const imageURL = new URL(url);
+
+        if (
+            imageURL.protocol !== "https:" ||
+            imageURL.hostname !== "media.api-sports.io"
+        ) {
+            return "";
+        }
+
+        return `
+            <img
+                class="team-logo"
+                src="${escapeHtml(imageURL.href)}"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                alt=""
+                onerror="this.style.display='none'"
+            >
+        `;
+    } catch {
+        return "";
+    }
+}
+
 function matchHTML(m) {
     const fav = favorites.includes(m.id);
+
     const live = m.status === "live";
 
     return `
         <div class="match">
+
             <div class="match-info"
-                 onclick="openMatch(${m.id})">
+                 onclick="openMatch(${Number(m.id)})">
 
                 <div class="time ${live ? "live" : ""}">
-                    ${live ? '<i class="live-dot"></i>' : ""}
+
+                    ${live
+                        ? '<i class="live-dot"></i>'
+                        : ""}
+
                     ${escapeHtml(m.time)}
+
                 </div>
 
                 <div class="teams">
-                    <div>${escapeHtml(m.a)}</div>
-                    <div>${escapeHtml(m.b)}</div>
+
+                    <div class="team-row">
+
+                        ${teamLogo(m.homeLogo)}
+
+                        <span class="team-name">
+                            ${escapeHtml(m.a)}
+                        </span>
+
+                    </div>
+
+                    <div class="team-row">
+
+                        ${teamLogo(m.awayLogo)}
+
+                        <span class="team-name">
+                            ${escapeHtml(m.b)}
+                        </span>
+
+                    </div>
+
                 </div>
 
                 <div class="score ${live ? "live" : ""}">
-                    <div>${escapeHtml(m.score[0])}</div>
-                    <div>${escapeHtml(m.score[1])}</div>
+
+                    <div>
+                        ${escapeHtml(m.score[0])}
+                    </div>
+
+                    <div>
+                        ${escapeHtml(m.score[1])}
+                    </div>
+
                 </div>
 
                 <button
                     class="star ${fav ? "selected" : ""}"
-                    onclick="event.stopPropagation();
-                             toggleFavorite(${m.id})">
+
+                    onclick="
+                        event.stopPropagation();
+                        toggleFavorite(${Number(m.id)})
+                    ">
+
                     ${fav ? "★" : "☆"}
+
                 </button>
 
             </div>
 
             ${oddsHTML(m)}
+
         </div>
     `;
 }
@@ -848,7 +976,7 @@ function render() {
             <div class="empty">
                 ${page === "favorites"
                     ? "⭐ Пока нет избранных матчей"
-                    : "Нет матчей в демо-режиме"}
+                    : "Нет доступных матчей для выбранного раздела"}
             </div>
         `;
         return;
@@ -899,9 +1027,9 @@ function openMatch(id) {
             ❮ Назад
         </button>
 
-        <div class="demo">
-            Демонстрационный матч
-        </div>
+        <div class="detail-header">
+    ⚽ ScoreBet • Информация о матче
+</div>
 
         <div class="detail-header">
             ${escapeHtml(m.league)}
@@ -928,8 +1056,7 @@ function openMatch(id) {
             ${oddsHTML(m) || "<p>Линия недоступна</p>"}
 
             <p style="font-size:11px;color:#94aab2">
-                * Пример отображения. Не реальные
-                коэффициенты Фонбета.
+                * Источник коэффициентов Фонбета пока не подключён.
             </p>
         </div>
 
@@ -972,8 +1099,303 @@ function closeMatch() {
 
 tg?.BackButton?.onClick(closeMatch);
 
-render();
-</script>
+// ==========================================
+// SCOREBET 3.0
+// Подключение к Cloudflare Worker
+// ==========================================
 
+function setConnection(state, text) {
+    const dot =
+        document.getElementById("connectionDot");
+
+    const label =
+        document.getElementById("connectionText");
+
+    dot.className =
+        "connection-dot " + state;
+
+    label.textContent = text;
+}
+
+function formatMoscowTime(date) {
+    if (!date) return "—";
+
+    return new Intl.DateTimeFormat("ru-RU", {
+        timeZone: "Europe/Moscow",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+    }).format(new Date(date));
+}
+
+function updateLiveCounter() {
+    const count = matches.filter(
+        m => m.status === "live"
+    ).length;
+
+    const tabs = document.querySelectorAll(".tab");
+
+    if (tabs[1]) {
+        tabs[1].textContent = "🔴 LIVE " + count;
+    }
+}
+
+function updateCountdown() {
+    const el = document.getElementById("countdown");
+
+    if (!nextUpdateTime) {
+        el.textContent = "--:--";
+        return;
+    }
+
+    const remaining = Math.max(
+        0,
+        Math.ceil(
+            (nextUpdateTime - Date.now()) / 1000
+        )
+    );
+
+    const hours = Math.floor(remaining / 3600);
+
+    const minutes = Math.floor(
+        (remaining % 3600) / 60
+    );
+
+    const seconds = remaining % 60;
+
+    const pad = value =>
+        String(value).padStart(2, "0");
+
+    if (remaining <= 0) {
+        el.textContent = "Обновление...";
+        return;
+    }
+
+    if (hours > 0) {
+        el.textContent =
+            "↻ " +
+            pad(hours) + ":" +
+            pad(minutes) + ":" +
+            pad(seconds);
+    } else {
+        el.textContent =
+            "↻ " +
+            pad(minutes) + ":" +
+            pad(seconds);
+    }
+}
+
+function showLoading() {
+    document.getElementById("matches").innerHTML = `
+        <div class="loading-box">
+            <div class="spinner"></div>
+            <b>ScoreBet</b>
+            <p>Загружаем спортивные результаты...</p>
+        </div>
+    `;
+}
+
+function showConnectionError(message) {
+    document.getElementById("matches").innerHTML = `
+        <div class="error-box">
+            <div style="font-size:35px">⚡</div>
+
+            <h3>ScoreBet</h3>
+
+            <p>${escapeHtml(message)}</p>
+
+            <button class="retry-button"
+                    onclick="loadMatches()">
+                Попробовать снова
+            </button>
+        </div>
+    `;
+}
+
+// Получение результатов из Cloudflare KV.
+// НЕ расходует дополнительные запросы API-Sports.
+
+async function loadMatches() {
+    if (isLoading) return;
+
+    isLoading = true;
+
+    const button =
+        document.getElementById("refreshButton");
+
+    button.disabled = true;
+
+    if (!hasReceivedData) {
+        showLoading();
+    }
+
+    setConnection(
+        "loading",
+        "Получение результатов..."
+    );
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(
+        () => controller.abort(),
+        15000
+    );
+
+    try {
+        const response = await fetch(
+            API_URL + "/football",
+            {
+                method: "GET",
+                cache: "no-store",
+                signal: controller.signal
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            if (data.nextLiveUpdate) {
+                nextUpdateTime =
+                    Date.parse(data.nextLiveUpdate);
+            }
+
+            throw new Error(
+                data.error ||
+                "Сервер временно недоступен"
+            );
+        }
+
+        if (!Array.isArray(data.matches)) {
+            throw new Error(
+                "Ошибка формата данных"
+            );
+        }
+
+        matches = data.matches;
+
+        serverData = data;
+
+        hasReceivedData = true;
+
+        connectionError = false;
+
+        nextUpdateTime = data.nextLiveUpdate
+            ? Date.parse(data.nextLiveUpdate)
+            : null;
+
+        const liveCount = matches.filter(
+            m => m.status === "live"
+        ).length;
+
+        if (!data.liveUpdated) {
+            setConnection(
+                "loading",
+                "Расписание получено • LIVE ожидается"
+            );
+        } else if (!data.scheduleUpdated) {
+            setConnection(
+                "loading",
+                "LIVE получен • Расписание ожидается"
+            );
+        } else {
+            setConnection(
+                "online",
+                "Матчей: " +
+                matches.length +
+                " • LIVE: " +
+                liveCount
+            );
+        }
+
+        document.getElementById(
+            "lastUpdate"
+        ).textContent = data.liveUpdated
+            ? "LIVE: " +
+              formatMoscowTime(data.liveUpdated) +
+              " МСК"
+            : "LIVE ещё не обновлялся";
+
+        updateLiveCounter();
+
+        updateCountdown();
+
+        render();
+
+    } catch (error) {
+        console.error(
+            "ScoreBet:",
+            error.message
+        );
+
+        connectionError = true;
+
+        if (hasReceivedData) {
+            setConnection(
+                "offline",
+                "Нет связи • Показаны сохранённые данные"
+            );
+        } else {
+            setConnection(
+                "offline",
+                "Ожидание данных сервера"
+            );
+
+            showConnectionError(
+                error.name === "AbortError"
+                    ? "Сервер не ответил вовремя"
+                    : error.message
+            );
+        }
+
+    } finally {
+        clearTimeout(timeout);
+
+        button.disabled = false;
+
+        isLoading = false;
+    }
+}
+
+// Обратный отсчёт.
+
+setInterval(updateCountdown, 1000);
+
+// Проверяем сохранённые данные сервера
+// один раз в минуту при открытом приложении.
+
+setInterval(() => {
+    if (!document.hidden) {
+        loadMatches();
+    }
+}, 60000);
+
+// Обновление после возвращения в Telegram.
+
+document.addEventListener(
+    "visibilitychange",
+    () => {
+        if (!document.hidden) {
+            loadMatches();
+        }
+    }
+);
+
+// Убираем пока не подключённые коэффициенты.
+
+const oddsTab =
+    document.querySelectorAll(".tab")[3];
+
+if (oddsTab) {
+    oddsTab.style.display = "none";
+}
+
+// Первый запуск.
+
+render();
+
+loadMatches();
+
+</script>
+ 
 </body>
 </html>
