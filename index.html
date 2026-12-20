@@ -568,7 +568,7 @@ header {
 <input id="search" placeholder="Поиск команд и лиг..."
        oninput="render()">
 
-<div id="sports" class="sports"></div>
+<div id="sports" style="display:none"></div>
 
 <div class="tabs">
     <button class="tab active"
@@ -620,22 +620,7 @@ if (tg) {
 
 const sports = [
     ["⚽", "Футбол"],
-    ["🏒", "Хоккей"],
-    ["🏀", "Баскетбол"],
-    ["🎾", "Теннис"],
-    ["🏐", "Волейбол"],
-    ["🏓", "Наст. теннис"],
-    ["🥊", "MMA"],
-    ["🎮", "Киберспорт"],
-    ["⚾", "Бейсбол"],
-    ["🏸", "Бадминтон"],
-    ["🏉", "Регби"],
-    ["🤾", "Гандбол"],
-    ["🎱", "Снукер"],
-    ["🏎️", "Автоспорт"],
-    ["🏈", "Амер. футбол"]
 ];
-
 // Только тестовые данные.
 // Не являются реальными результатами или линией Фонбета.
 
@@ -681,17 +666,11 @@ function escapeHtml(value) {
 }
 
 function renderSports() {
-    document.getElementById("sports").innerHTML =
-        sports.map((s, i) => `
-            <button class="sport ${sport === i ? "active" : ""}"
-                    onclick="selectSport(${i})">
-                <b>${s[0]}</b>${s[1]}
-            </button>
-        `).join("");
+    sport = 0;
 }
 
-function selectSport(id) {
-    sport = id;
+function selectSport() {
+    sport = 0;
     page = "home";
     filter = "all";
     collapsed.clear();
