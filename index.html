@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+ content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScoreBet</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --bg: #001e28;
+    --card: #0b2933;
+    --panel: #163742;
+    --accent: #ff0046;
+    --text: #ffffff;
+    --muted: #94aab2;
+    --gold: #ffd700;
+    --green: #00d68f;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    padding-bottom: 90px;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+button:active {
+    opacity: .65;
+}
+
+.app {
+    max-width: 850px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 17px 15px;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: -1px;
+}
+
+.logo span {
+    color: var(--accent);
+}
+
+.icon {
+    font-size: 21px;
+}
+
+.demo {
+    margin: 0 10px 8px;
+    background: #473a1b;
+    color: #ffda81;
+    padding: 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    text-align: center;
+}
+
+.sports {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--panel);
+}
+
+.sports::-webkit-scrollbar {
+    display: none;
+}
+
+.sport {
+    flex: 0 0 76px;
+    padding: 10px 3px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.sport b {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 6px;
+}
+
+.sport.active {
+    color: white;
+    border-bottom: 3px solid var(--accent);
+}
+
+.tabs {
+    display: flex;
+    gap: 7px;
+    padding: 12px 10px;
+}
+
+.tab {
+    padding: 9px 12px;
+    background: var(--panel);
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.tab.active {
+    background: var(--accent);
+}
+
+.calendar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 14px 14px;
+    font-weight: bold;
+}
+
+.calendar button {
+    font-size: 24px;
+    padding: 0 15px;
+}
+
+#search {
+    display: none;
+    width: calc(100% - 24px);
+    margin: 0 12px 12px;
+    padding: 13px;
+    border-radius: 9px;
+    background: var(--panel);
+    outline: none;
+    border: 1px solid #30515d;
+    color: white;
+}
+
+.league {
+    margin: 0 8px 11px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: var(--card);
+}
+
+.league-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 12px 10px;
+    background: var(--panel);
+    font-weight: 700;
+    font-size: 12px;
+    text-align: left;
+}
+
+.match {
+    padding: 13px 10px;
+    border-bottom: 1px solid #193b46;
+}
+
+.match-info {
+    display: grid;
+    grid-template-columns: 55px 1fr 28px 32px;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.time {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.live {
+    color: var(--accent);
+    font-weight: bold;
+}
+
+.live-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    50% { opacity: .25; }
+}
+
+.teams {
+    font-weight: 600;
+    line-height: 26px;
+}
+
+.score {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 26px;
+    text-align: center;
+}
+
+.star {
+    font-size: 27px;
+    color: var(--muted);
+    padding: 0;
+}
+
+.star.selected {
+    color: var(--gold);
+}
+
+.odds {
+    display: grid;
+    grid-template-columns: 62px repeat(3, 1fr);
+    gap: 5px;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.bookmaker {
+    font-size: 10px;
+    color: #ff526b;
+    font-weight: 900;
+    font-style: italic;
+}
+
+.odd {
+    padding: 7px 2px;
+    background: #173843;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.odd small {
+    color: var(--muted);
+    font-size: 10px;
+    margin-right: 4px;
+}
+
+.bottom {
+    position: fixed;
+    z-index: 10;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 850px;
+    display: flex;
+    background: #0b2933;
+    border-top: 1px solid var(--panel);
+    padding: 9px 0 calc(9px + env(safe-area-inset-bottom));
+}
+
+.bottom button {
+    flex: 1;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.bottom button b {
+    display: block;
+    font-size: 21px;
+    margin-bottom: 5px;
+}
+
+.bottom button.active {
+    color: var(--accent);
+    font-weight: bold;
+}
+
+.empty {
+    padding: 55px 20px;
+    color: var(--muted);
+    text-align: center;
+}
+
+#details {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    overflow-y: auto;
+    background: var(--bg);
+    padding: 15px;
+}
+
+.detail-header {
+    text-align: center;
+    color: var(--muted);
+    padding: 15px;
+}
+
+.big-score {
+    text-align: center;
+    font-size: 42px;
+    font-weight: 900;
+    margin: 20px 0 8px;
+}
+
+.detail-teams {
+    display: flex;
+    justify-content: space-around;
+    text-align: center;
+    font-weight: bold;
+    font-size: 16px;
+    gap: 10px;
+}
+
+.stat {
+    margin: 24px 0;
+}
+
+.stat-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.bar {
+    height: 7px;
+    border-radius: 5px;
+    background: #438ba3;
+    overflow: hidden;
+}
+
+.bar div {
+    height: 100%;
+    background: var(--accent);
+}
+
+.section {
+    background: var(--card);
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 10px;
+}
+
+.back {
+    font-size: 16px;
+    padding: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<header>
+    <div class="logo">⚡ Score<span>Bet</span></div>
+    <button class="icon" onclick="toggleSearch()">🔍</button>
+</header>
+
+<div class="demo">
+    ДЕМО-РЕЖИМ • Результаты и коэффициенты вымышлены
+</div>
+
+<input id="search" placeholder="Поиск команд и лиг..."
+       oninput="render()">
+
+<div id="sports" class="sports"></div>
+
+<div class="tabs">
+    <button class="tab active"
+            onclick="setFilter('all')">ВСЕ</button>
+    <button class="tab"
+            onclick="setFilter('live')">🔴 LIVE</button>
+    <button class="tab"
+            onclick="setFilter('soon')">СКОРО</button>
+    <button class="tab"
+            onclick="setFilter('odds')">КЭФЫ</button>
+</div>
+
+<div class="calendar">
+    <button onclick="changeDay(-1)">‹</button>
+    <span id="date"></span>
+    <button onclick="changeDay(1)">›</button>
+</div>
+
+<main id="matches"></main>
+
+<nav class="bottom">
+    <button class="active" onclick="navigate('home')">
+        <b>🏠</b>Матчи
+    </button>
+    <button onclick="navigate('live')">
+        <b>🔴</b>LIVE
+    </button>
+    <button onclick="navigate('favorites')">
+        <b>⭐</b>Избранное
+    </button>
+    <button onclick="navigate('leagues')">
+        <b>🏆</b>Лиги
+    </button>
+</nav>
+
+</div>
+
+<div id="details"></div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+
+if (tg) {
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor("#001e28");
+    tg.setBackgroundColor("#001e28");
+}
+
+const sports = [
+    ["⚽", "Футбол"],
+    ["🏒", "Хоккей"],
+    ["🏀", "Баскетбол"],
+    ["🎾", "Теннис"],
+    ["🏐", "Волейбол"],
+    ["🏓", "Наст. теннис"],
+    ["🥊", "MMA"],
+    ["🎮", "Киберспорт"],
+    ["⚾", "Бейсбол"],
+    ["🏸", "Бадминтон"],
+    ["🏉", "Регби"],
+    ["🤾", "Гандбол"],
+    ["🎱", "Снукер"],
+    ["🏎️", "Автоспорт"],
+    ["🏈", "Амер. футбол"]
+];
+
+// Только тестовые данные.
+// Не являются реальными результатами или линией Фонбета.
+
+const matches = [
+    {
+        id: 1,
+        sport: 0,
+        day: 0,
+        league: "🏴 АНГЛИЯ — Премьер-лига",
+        a: "Манчестер Сити",
+        b: "Арсенал",
+        score: [2, 1],
+        status: "live",
+        time: "67'",
+        odds: [1.45, 3.80, 6.20],
+        stats: [
+            ["Владение мячом", 62, 38],
+            ["Удары", 14, 7],
+            ["Удары в створ", 6, 3],
+            ["Угловые", 8, 2],
+            ["Фолы", 10, 12],
+            ["Жёлтые карточки", 1, 2],
+            ["Ожидаемые голы xG", 1.87, 0.94]
+        ]
+    },
+    {
+        id: 2,
+        sport: 0,
+        day: 0,
+        league: "🏴 АНГЛИЯ — Премьер-лига",
+        a: "Ливерпуль",
+        b: "Челси",
+        score: ["–", "–"],
+        status: "soon",
+        time: "21:45",
+        odds: [1.85, 3.50, 4.10]
+    },
+    {
+        id: 3,
+        sport: 0,
+        day: 0,
+        league: "🇪🇸 ИСПАНИЯ — Ла Лига",
+        a: "Реал Мадрид",
+        b: "Барселона",
+        score: [1, 1],
+        status: "live",
+        time: "34'",
+        odds: [2.30, 3.10, 2.95],
+        stats: [
+            ["Владение мячом", 48, 52],
+            ["Удары", 8, 6],
+            ["Угловые", 3, 4],
+            ["Фолы", 5, 7]
+        ]
+    },
+    {
+        id: 4,
+        sport: 0,
+        day: 0,
+        league: "🇷🇺 РОССИЯ — Премьер-лига",
+        a: "Зенит",
+        b: "Спартак Москва",
+        score: ["–", "–"],
+        status: "soon",
+        time: "19:30",
+        odds: [1.95, 3.65, 3.90]
+    },
+    {
+        id: 5,
+        sport: 0,
+        day: 0,
+        league: "🇷🇺 РОССИЯ — Премьер-лига",
+        a: "ЦСКА",
+        b: "Локомотив",
+        score: [2, 0],
+        status: "finished",
+        time: "Заверш.",
+        odds: null
+    },
+    {
+        id: 6,
+        sport: 1,
+        day: 0,
+        league: "🇷🇺 РОССИЯ — КХЛ",
+        a: "СКА",
+        b: "Авангард",
+        score: [3, 2],
+        status: "live",
+        time: "3 пер.",
+        odds: [1.52, 4.60, 5.10]
+    },
+    {
+        id: 7,
+        sport: 2,
+        day: 0,
+        league: "🇺🇸 США — NBA",
+        a: "Лейкерс",
+        b: "Бостон",
+        score: [82, 77],
+        status: "live",
+        time: "3 чет.",
+        odds: [1.65, null, 2.25]
+    },
+    {
+        id: 8,
+        sport: 3,
+        day: 0,
+        league: "🎾 ATP — Демо",
+        a: "Д. Медведев",
+        b: "К. Алькарас",
+        score: [1, 0],
+        status: "live",
+        time: "2 сет",
+        odds: [1.72, null, 2.10]
+    },
+    {
+        id: 9,
+        sport: 0,
+        day: 1,
+        league: "🇮🇹 ИТАЛИЯ — Серия А",
+        a: "Милан",
+        b: "Интер",
+        score: ["–", "–"],
+        status: "soon",
+        time: "22:00",
+        odds: [2.75, 3.20, 2.40]
+    },
+    {
+        id: 10,
+        sport: 0,
+        day: -1,
+        league: "🇩🇪 ГЕРМАНИЯ — Бундеслига",
+        a: "Бавария",
+        b: "Боруссия Д",
+        score: [3, 1],
+        status: "finished",
+        time: "Заверш.",
+        odds: null
+    }
+];
+
+let sport = 0;
+let filter = "all";
+let day = 0;
+let page = "home";
+let collapsed = new Set();
+let favorites = [];
+
+try {
+    favorites = JSON.parse(
+        localStorage.getItem("scorebet_favorites") || "[]"
+    );
+    if (!Array.isArray(favorites)) favorites = [];
+} catch {
+    favorites = [];
+}
+
+function escapeHtml(value) {
+    const el = document.createElement("span");
+    el.textContent = String(value);
+    return el.innerHTML;
+}
+
+function renderSports() {
+    document.getElementById("sports").innerHTML =
+        sports.map((s, i) => `
+            <button class="sport ${sport === i ? "active" : ""}"
+                    onclick="selectSport(${i})">
+                <b>${s[0]}</b>${s[1]}
+            </button>
+        `).join("");
+}
+
+function selectSport(id) {
+    sport = id;
+    page = "home";
+    filter = "all";
+    collapsed.clear();
+    render();
+}
+
+function setFilter(value) {
+    filter = value;
+    page = value === "live" ? "live" : "home";
+
+    if (filter === "live") day = 0;
+
+    render();
+}
+
+function changeDay(value) {
+    day += value;
+
+    if (filter === "live") {
+        filter = "all";
+        page = "home";
+    }
+
+    render();
+}
+
+function renderDate() {
+    const d = new Date();
+    d.setDate(d.getDate() + day);
+
+    const labels = {
+        0: "Сегодня",
+        1: "Завтра",
+        "-1": "Вчера"
+    };
+
+    const date = d.toLocaleDateString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit"
+    });
+
+    document.getElementById("date").textContent =
+        "📅 " + (labels[day] || "") + " " + date;
+}
+
+function toggleSearch() {
+    const input = document.getElementById("search");
+
+    input.style.display =
+        input.style.display === "block" ? "none" : "block";
+
+    if (input.style.display === "block") {
+        input.focus();
+    } else {
+        input.value = "";
+        render();
+    }
+}
+
+function toggleFavorite(id) {
+    if (favorites.includes(id)) {
+        favorites = favorites.filter(x => x !== id);
+    } else {
+        favorites.push(id);
+    }
+
+    try {
+        localStorage.setItem(
+            "scorebet_favorites",
+            JSON.stringify(favorites)
+        );
+    } catch {}
+
+    tg?.HapticFeedback?.selectionChanged();
+    render();
+}
+
+function oddsHTML(m) {
+    if (!m.odds) return "";
+
+    const names = ["П1", "Х", "П2"];
+
+    return `
+        <div class="odds">
+            <div class="bookmaker">ФОНБЕТ*</div>
+
+            ${m.odds.map((o, i) => `
+                <div class="odd">
+                    <small>${names[i]}</small>
+                    ${o == null ? "—" : o.toFixed(2)}
+                </div>
+            `).join("")}
+        </div>
+    `;
+}
+
+function matchHTML(m) {
+    const fav = favorites.includes(m.id);
+    const live = m.status === "live";
+
+    return `
+        <div class="match">
+            <div class="match-info"
+                 onclick="openMatch(${m.id})">
+
+                <div class="time ${live ? "live" : ""}">
+                    ${live ? '<i class="live-dot"></i>' : ""}
+                    ${escapeHtml(m.time)}
+                </div>
+
+                <div class="teams">
+                    <div>${escapeHtml(m.a)}</div>
+                    <div>${escapeHtml(m.b)}</div>
+                </div>
+
+                <div class="score ${live ? "live" : ""}">
+                    <div>${escapeHtml(m.score[0])}</div>
+                    <div>${escapeHtml(m.score[1])}</div>
+                </div>
+
+                <button
+                    class="star ${fav ? "selected" : ""}"
+                    onclick="event.stopPropagation();
+                             toggleFavorite(${m.id})">
+                    ${fav ? "★" : "☆"}
+                </button>
+
+            </div>
+
+            ${oddsHTML(m)}
+        </div>
+    `;
+}
+
+let visibleLeagues = [];
+
+function toggleLeague(index) {
+    const league = visibleLeagues[index];
+
+    if (collapsed.has(league)) {
+        collapsed.delete(league);
+    } else {
+        collapsed.add(league);
+    }
+
+    render();
+}
+
+function navigate(value) {
+    page = value;
+    filter = value === "live" ? "live" : "all";
+
+    if (value === "live") day = 0;
+
+    collapsed.clear();
+
+    if (value === "leagues") {
+        matches.forEach(m => collapsed.add(m.league));
+    }
+
+    render();
+}
+
+function render() {
+    renderSports();
+    renderDate();
+
+    const filters = ["all", "live", "soon", "odds"];
+
+    document.querySelectorAll(".tab").forEach((el, i) => {
+        el.classList.toggle("active", filters[i] === filter);
+    });
+
+    const pages = ["home", "live", "favorites", "leagues"];
+
+    document.querySelectorAll(".bottom button")
+        .forEach((el, i) => {
+            el.classList.toggle("active", pages[i] === page);
+        });
+
+    const query = document.querySelector("#search")
+        .value.toLowerCase().trim();
+
+    let list = matches.filter(m => {
+        if (page === "favorites") {
+            return favorites.includes(m.id);
+        }
+
+        return m.sport === sport && m.day === day;
+    });
+
+    if (filter === "live") {
+        list = list.filter(m => m.status === "live");
+    }
+
+    if (filter === "soon") {
+        list = list.filter(m => m.status === "soon");
+    }
+
+    if (filter === "odds") {
+        list = list.filter(m => m.odds);
+    }
+
+    if (query) {
+        list = list.filter(m =>
+            `${m.a} ${m.b} ${m.league}`
+                .toLowerCase().includes(query)
+        );
+    }
+
+    const target = document.getElementById("matches");
+
+    if (!list.length) {
+        target.innerHTML = `
+            <div class="empty">
+                ${page === "favorites"
+                    ? "⭐ Пока нет избранных матчей"
+                    : "Нет матчей в демо-режиме"}
+            </div>
+        `;
+        return;
+    }
+
+    const groups = new Map();
+
+    list.forEach(m => {
+        if (!groups.has(m.league)) {
+            groups.set(m.league, []);
+        }
+
+        groups.get(m.league).push(m);
+    });
+
+    visibleLeagues = [...groups.keys()];
+
+    target.innerHTML = visibleLeagues.map((name, i) => `
+        <section class="league">
+            <button class="league-title"
+                    onclick="toggleLeague(${i})">
+
+                <span>${escapeHtml(name)}</span>
+
+                <span>
+                    ${groups.get(name).length}
+                    ${collapsed.has(name) ? "⌄" : "⌃"}
+                </span>
+
+            </button>
+
+            ${collapsed.has(name)
+                ? ""
+                : groups.get(name).map(matchHTML).join("")}
+        </section>
+    `).join("");
+}
+
+function openMatch(id) {
+    const m = matches.find(item => item.id === id);
+
+    if (!m) return;
+
+    const details = document.getElementById("details");
+
+    details.innerHTML = `
+        <button class="back" onclick="closeMatch()">
+            ❮ Назад
+        </button>
+
+        <div class="demo">
+            Демонстрационный матч
+        </div>
+
+        <div class="detail-header">
+            ${escapeHtml(m.league)}
+        </div>
+
+        <div class="detail-teams">
+            <div>${escapeHtml(m.a)}</div>
+            <div>${escapeHtml(m.b)}</div>
+        </div>
+
+        <div class="big-score">
+            ${escapeHtml(m.score[0])}
+            :
+            ${escapeHtml(m.score[1])}
+        </div>
+
+        <div style="text-align:center"
+             class="${m.status === "live" ? "live" : ""}">
+            ${escapeHtml(m.time)}
+        </div>
+
+        <div class="section">
+            <b>Коэффициенты</b>
+            ${oddsHTML(m) || "<p>Линия недоступна</p>"}
+
+            <p style="font-size:11px;color:#94aab2">
+                * Пример отображения. Не реальные
+                коэффициенты Фонбета.
+            </p>
+        </div>
+
+        <div class="section">
+            <b>Статистика матча</b>
+
+            ${(m.stats || []).map(s => {
+                const total = s[1] + s[2];
+                const width = total ? s[1] / total * 100 : 50;
+
+                return `
+                    <div class="stat">
+                        <div class="stat-label">
+                            <b>${s[1]}</b>
+                            <span>${escapeHtml(s[0])}</span>
+                            <b>${s[2]}</b>
+                        </div>
+
+                        <div class="bar">
+                            <div style="width:${width}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("") || "<p>Статистика пока недоступна</p>"}
+        </div>
+    `;
+
+    details.style.display = "block";
+    details.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+
+    tg?.BackButton?.show();
+}
+
+function closeMatch() {
+    document.getElementById("details").style.display = "none";
+    document.body.style.overflow = "";
+    tg?.BackButton?.hide();
+}
+
+tg?.BackButton?.onClick(closeMatch);
+
+render();
+</script>
+
+</body>
+</html>
